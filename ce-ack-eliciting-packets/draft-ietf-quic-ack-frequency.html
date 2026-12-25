@@ -1802,15 +1802,16 @@ reordering, the sequence in <a href="#ack-reordering-5" class="auto internal xre
 <a href="#section-6.3" class="section-number selfRef">6.3. </a><a href="#name-expediting-explicit-congest" class="section-name selfRef">Expediting Explicit Congestion Notification (ECN) Signals</a>
         </h3>
 <p id="section-6.3-1">If the Ack-Eliciting Threshold is larger than 1, an endpoint SHOULD send
-an immediate acknowledgement when it receives an ack-eliciting packet marked with
-the ECN Congestion Experienced (CE) <span>[<a href="#RFC3168" class="cite xref">RFC3168</a>]</span> codepoint in the IP header, unless
-the previously received ack-eliciting packet was also marked CE. From there on, if multiple
+an immediate acknowledgement when a packet marked with the ECN Congestion
+Experienced (CE) <span>[<a href="#RFC3168" class="cite xref">RFC3168</a>]</span> codepoint in the IP header is received and
+the previously received packet was not marked CE. If the CE-marked packet is not
+ack-eliciting, the endpoint instead sends the immediate acknowledgement when it
+receives the next ack-eliciting packet, unless the CE mark has already been
+reported in an ACK frame. From there on, if multiple
 consecutive CE-marked packets are received or only non-CE-marked packet received,
 the endpoint resumes sending acknowledgements based on the Ack-Eliciting
 Threshold or max_ack_delay. Therefore, CE-marking only triggers an immediate
-acknowledgement when there is a transition from non-CE-marked to CE-marked.
-Packets that are not ack-eliciting are ignored here, since receiving them
-doesn't trigger an ACK that would report the CE mark.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
+acknowledgement when there is a transition from non-CE-marked to CE-marked.<a href="#section-6.3-1" class="pilcrow">¶</a></p>
 <p id="section-6.3-2">If the Ack-Eliciting Threshold is 0, every ack-eliciting packet is immediately
 acknowledged, whether it is CE marked or not. If the Ack-Eliciting Threshold
 is 1, the default behavior as specified in RFC9000 applies, which recommends to
