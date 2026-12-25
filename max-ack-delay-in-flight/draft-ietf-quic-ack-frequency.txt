@@ -75,7 +75,7 @@ Table of Contents
        6.2.1.  Examples
      6.3.  Expediting Explicit Congestion Notification (ECN) Signals
      6.4.  Batch Processing of Packets
-   7.  Use of max_ack_delay by the Data Sender
+   7.  Computation of Probe Timeout Period
    8.  Determining Acknowledgment Frequency
      8.1.  Congestion Control
        8.1.1.  Application-Limited Connections
@@ -525,26 +525,31 @@ Table of Contents
    whether to send an ACK frame in response, as stated in Section 13.2.2
    of [QUIC-TRANSPORT].
 
-7.  Use of max_ack_delay by the Data Sender
+7.  Computation of Probe Timeout Period
 
-   A data sender uses the peer's max_ack_delay to compute the Probe
-   Timeout (PTO) period (Section 6.2.1 of [QUIC-RECOVERY]), to limit the
-   acknowledgment delay when adjusting RTT samples (Section 5.3 of
-   [QUIC-RECOVERY]), and to compute the persistent congestion duration
-   (Section 7.6.1 of [QUIC-RECOVERY]).
+   After requesting an update to the data receivers's max_ack_delay, a
+   data sender can use this new value in later computations of its Probe
+   Timeout (PTO) period; see Section 5.2.1 of [QUIC-RECOVERY].
 
    Until the packet carrying the ACK_FREQUENCY frame is acknowledged,
-   the data sender MUST use the greater of the current max_ack_delay and
-   the value that is in flight.  While it is expected that endpoints
-   will have only one ACK_FREQUENCY frame in flight at any given time,
-   this extension does not prohibit having more than one in flight.  In
-   that case, the data sender MUST use the maximum of the current value
-   and all those in flight.
+   the endpoint MUST use the greater of the current max_ack_delay and
+   the value that is in flight when computing the PTO period.  Doing so
+   avoids spurious PTOs that can be caused by an update that decreases
+   the peer's max_ack_delay.
 
-   When requesting a smaller max_ack_delay, ACK frames that the peer
-   sent before receiving the ACK_FREQUENCY frame can still be delayed by
-   the previous, larger value.  Using the new value too early could
-   therefore cause spurious PTOs and inflate the RTT estimate.
+   While it is expected that endpoints will have only one ACK_FREQUENCY
+   frame in flight at any given time, this extension does not prohibit
+   having more than one in flight.  When using max_ack_delay for PTO
+   computations, endpoints MUST use the maximum of the current value and
+   all those in flight.
+
+   The data sender MUST use the same value to limit the acknowledgment
+   delay when adjusting RTT samples (Section 5.3 of [QUIC-RECOVERY]) and
+   to compute the persistent congestion duration (Section 7.6.1 of
+   [QUIC-RECOVERY]).  After requesting a smaller max_ack_delay, it can
+   still receive ACK frames that the peer sent before receiving the
+   ACK_FREQUENCY frame, and that were delayed by the previous, larger
+   value.
 
    When the number of in-flight ack-eliciting packets is larger than the
    ACK-Eliciting Threshold, an endpoint can expect that the peer will

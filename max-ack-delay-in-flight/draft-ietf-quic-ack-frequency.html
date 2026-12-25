@@ -1191,7 +1191,7 @@ code and issues list for this draft can be found at
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
-            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-use-of-max_ack_delay-by-the" class="internal xref">Use of max_ack_delay by the Data Sender</a></p>
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-computation-of-probe-timeou" class="internal xref">Computation of Probe Timeout Period</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
             <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-determining-acknowledgment-" class="internal xref">Determining Acknowledgment Frequency</a></p>
@@ -1834,26 +1834,29 @@ in response, as stated in <span><a href="https://rfc-editor.org/rfc/rfc9000#sect
 </div>
 </section>
 </div>
-<div id="use-of-maxackdelay-by-the-data-sender">
+<div id="computation-of-probe-timeout-period">
 <section id="section-7">
-      <h2 id="name-use-of-max_ack_delay-by-the">
-<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-use-of-max_ack_delay-by-the" class="section-name selfRef">Use of max_ack_delay by the Data Sender</a>
+      <h2 id="name-computation-of-probe-timeou">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-computation-of-probe-timeou" class="section-name selfRef">Computation of Probe Timeout Period</a>
       </h2>
-<p id="section-7-1">A data sender uses the peer's max_ack_delay to compute the Probe Timeout (PTO)
-period (<span><a href="https://rfc-editor.org/rfc/rfc9002#section-6.2.1" class="relref">Section 6.2.1</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>), to limit the acknowledgment delay
-when adjusting RTT samples (<span><a href="https://rfc-editor.org/rfc/rfc9002#section-5.3" class="relref">Section 5.3</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>), and to compute
-the persistent congestion duration (<span><a href="https://rfc-editor.org/rfc/rfc9002#section-7.6.1" class="relref">Section 7.6.1</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>).<a href="#section-7-1" class="pilcrow">¶</a></p>
-<p id="section-7-2">Until the packet carrying the ACK_FREQUENCY frame is acknowledged, the data
-sender MUST use the greater of the current max_ack_delay and the value that is
-in flight. While it is expected that endpoints will have only one ACK_FREQUENCY
-frame in flight at any given time, this extension does not prohibit having more
-than one in flight. In that case, the data sender MUST use the maximum of the
-current value and all those in flight.<a href="#section-7-2" class="pilcrow">¶</a></p>
-<p id="section-7-3">When requesting a smaller max_ack_delay, ACK frames that the peer sent before
-receiving the ACK_FREQUENCY frame can still be delayed by the previous, larger
-value. Using the new value too early could therefore cause spurious PTOs and
-inflate the RTT estimate.<a href="#section-7-3" class="pilcrow">¶</a></p>
-<p id="section-7-4">When the number of in-flight ack-eliciting packets is larger than the
+<p id="section-7-1">After requesting an update to the data receivers's max_ack_delay, a data sender
+can use this new value in later computations of its Probe Timeout (PTO) period;
+see <span><a href="https://rfc-editor.org/rfc/rfc9002#section-5.2.1" class="relref">Section 5.2.1</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-7-2">Until the packet carrying the ACK_FREQUENCY frame is acknowledged, the endpoint
+MUST use the greater of the current max_ack_delay and the value that is in flight
+when computing the PTO period. Doing so avoids spurious PTOs that can be caused by
+an update that decreases the peer's max_ack_delay.<a href="#section-7-2" class="pilcrow">¶</a></p>
+<p id="section-7-3">While it is expected that endpoints will have only one ACK_FREQUENCY frame in
+flight at any given time, this extension does not prohibit having more than one
+in flight. When using max_ack_delay for PTO computations, endpoints MUST use
+the maximum of the current value and all those in flight.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">The data sender MUST use the same value to limit the acknowledgment delay when
+adjusting RTT samples (<span><a href="https://rfc-editor.org/rfc/rfc9002#section-5.3" class="relref">Section 5.3</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>) and to compute the
+persistent congestion duration (<span><a href="https://rfc-editor.org/rfc/rfc9002#section-7.6.1" class="relref">Section 7.6.1</a> of [<a href="#QUIC-RECOVERY" class="cite xref">QUIC-RECOVERY</a>]</span>). After
+requesting a smaller max_ack_delay, it can still receive ACK frames that the
+peer sent before receiving the ACK_FREQUENCY frame, and that were delayed by the
+previous, larger value.<a href="#section-7-4" class="pilcrow">¶</a></p>
+<p id="section-7-5">When the number of in-flight ack-eliciting packets is larger than the
 ACK-Eliciting Threshold, an endpoint can expect that the peer will not need to
 wait for its max_ack_delay period before sending an acknowledgment. In such
 cases, the endpoint MAY exclude the peer's max_ack_delay from its PTO
@@ -1861,11 +1864,11 @@ calculation.  When Reordering Threshold is set to 0 and loss prevents the peer
 from receiving enough packets to trigger an immediate acknowledgment, the receiver
 will wait max_ack_delay, increasing the chances of a premature PTO.
 Therefore, if Reordering Threshold is set to 0, the PTO MUST be larger than the
-peer's max_ack_delay.<a href="#section-7-4" class="pilcrow">¶</a></p>
-<p id="section-7-5">When sending PTO packets, one can include an IMMEDIATE_ACK frame to elicit an
+peer's max_ack_delay.<a href="#section-7-5" class="pilcrow">¶</a></p>
+<p id="section-7-6">When sending PTO packets, one can include an IMMEDIATE_ACK frame to elicit an
 immediate acknowledgment. This avoids delaying acknowledgements of PTO packets
 by the acknowledgment delay, reducing tail latency and allowing the sender
-to exclude the peer's max_ack_delay from subsequent PTO calculations.<a href="#section-7-5" class="pilcrow">¶</a></p>
+to exclude the peer's max_ack_delay from subsequent PTO calculations.<a href="#section-7-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="implementation">
