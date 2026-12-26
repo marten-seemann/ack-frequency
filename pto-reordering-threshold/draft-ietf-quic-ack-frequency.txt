@@ -5,10 +5,10 @@
 QUIC                                                          J. Iyengar
 Internet-Draft                                                    Fastly
 Intended status: Standards Track                                I. Swett
-Expires: 28 June 2027                                             Google
+Expires: 29 June 2027                                             Google
                                                             M. Kühlewind
                                                                 Ericsson
-                                                        25 December 2026
+                                                        26 December 2026
 
 
                      QUIC Acknowledgment Frequency
@@ -45,7 +45,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 28 June 2027.
+   This Internet-Draft will expire on 29 June 2027.
 
 Copyright Notice
 
@@ -550,7 +550,9 @@ Table of Contents
    endpoint MAY exclude the peer's max_ack_delay from its PTO
    calculation.  When the Reordering Threshold is set to 0, a gap
    doesn't trigger an immediate acknowledgment, and the endpoint MUST
-   NOT exclude max_ack_delay.
+   NOT exclude max_ack_delay.  While ACK_FREQUENCY frames are in flight,
+   the endpoint MUST NOT exclude max_ack_delay unless both the current
+   thresholds and all those in flight allow it.
 
    When sending PTO packets, one can include an IMMEDIATE_ACK frame to
    elicit an immediate acknowledgment.  This avoids delaying
